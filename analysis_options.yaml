@@ -12,3 +12,6 @@ linter:
     - prefer_interpolation_to_compose_strings
     - avoid_catches_without_on_clauses
     - directives_ordering
+    # ЛР 3: виклик Future без await має підсвічуватися
+    - unawaited_futures
+    - discarded_futures
