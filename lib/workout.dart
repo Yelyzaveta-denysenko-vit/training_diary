@@ -162,3 +162,84 @@ Workout? longestByDistance(Iterable<Workout> items) => items.fold<Workout?>(
   null,
   (best, w) => best == null || w.distanceKm > best.distanceKm ? w : best,
 );
+
+/// Групує тренування [items] за видом активності.
+Map<String, List<Workout>> groupByActivity(Iterable<Workout> items) {
+  final groups = <String, List<Workout>>{};
+  for (final w in items) {
+    groups.putIfAbsent(w.activity, () => []).add(w);
+  }
+  return groups;
+}
+
+/// Підсумок по одній групі: вид, кількість, хвилини, кілометри.
+typedef ActivitySummary = ({
+  String activity,
+  int count,
+  int minutes,
+  double km,
+});
+
+/// Рахує підсумок для кожної групи з [groups].
+List<ActivitySummary> summarize(Map<String, List<Workout>> groups) => [
+  for (final MapEntry(key: activity, value: list) in groups.entries)
+    (
+      activity: activity,
+      count: list.length,
+      minutes: totalMinutes(list),
+      km: list.fold(0.0, (sum, w) => sum + w.distanceKm),
+    ),
+];
+
+/// Критерій сортування підсумків.
+enum SummaryOrder {
+  /// За сумарною тривалістю.
+  minutes,
+
+  /// За кількістю тренувань.
+  count,
+}
+
+/// Повертає нову відсортовану копію [items].
+///
+/// За однакового основного критерію порядок визначає назва виду, щоб вивід
+/// був стабільним. [descending] перемикає напрям основного критерію.
+List<ActivitySummary> sortSummaries(
+  Iterable<ActivitySummary> items, {
+  SummaryOrder by = SummaryOrder.minutes,
+  bool descending = true,
+}) {
+  int key(ActivitySummary s) => switch (by) {
+    SummaryOrder.minutes => s.minutes,
+    SummaryOrder.count => s.count,
+  };
+  final sorted = items.toList()
+    ..sort((a, b) {
+      final primary = descending
+          ? key(b).compareTo(key(a))
+          : key(a).compareTo(key(b));
+      return primary != 0 ? primary : a.activity.compareTo(b.activity);
+    });
+  return sorted;
+}
+
+/// Будує текстовий звіт за підсумками [items].
+///
+/// [topCount] обмежує кількість рядків, [separator] розділяє колонки,
+/// [title] друкується першим рядком.
+String buildReport(
+  List<ActivitySummary> items, {
+  int topCount = 5,
+  String separator = ' | ',
+  String title = 'Підсумок за видами активності',
+}) {
+  final buffer = StringBuffer()
+    ..writeln(title)
+    ..writeln(['вид', 'к-сть', 'хв', 'км'].join(separator));
+  for (final s in items.take(topCount)) {
+    buffer.writeln(
+      [s.activity, s.count, s.minutes, s.km.toStringAsFixed(1)].join(separator),
+    );
+  }
+  return buffer.toString();
+}

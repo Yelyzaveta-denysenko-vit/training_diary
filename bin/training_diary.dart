@@ -29,4 +29,16 @@ void main() {
   if (longest != null) {
     print('Найдовше: ${longest.activity}, ${longest.distanceKm} км');
   }
+
+  final summaries = summarize(groupByActivity(valid));
+  print('');
+  print(buildReport(sortSummaries(summaries)));
+  print(
+    buildReport(
+      sortSummaries(summaries, by: SummaryOrder.count, descending: false),
+      topCount: 3,
+      separator: ' ; ',
+      title: 'Три найрідші види',
+    ),
+  );
 }
