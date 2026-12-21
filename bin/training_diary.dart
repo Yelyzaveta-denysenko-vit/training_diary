@@ -41,4 +41,23 @@ void main() {
       title: 'Три найрідші види',
     ),
   );
+
+  // Замикання: лічильник оброблених записів і фабрика предикатів.
+  final counter = makeCounter();
+  for (final _ in valid) {
+    counter();
+  }
+  print('Оброблено записів лічильником: ${counter() - 1}');
+  print('Довших за годину: ${valid.where(longerThan(60)).length}');
+
+  // Регулярний вираз з іменованими групами і маскування.
+  print(
+    'Формат дати першого рядка: ${hasDateFormat(rawWorkouts.first.split(';').first)}',
+  );
+  print('Замасковано: ${maskDays(rawWorkouts.first)}');
+
+  // Арифметика дат: вік записів відносно фіксованої дати звіту.
+  final reportDate = DateTime(2026, 12, 21);
+  print('Вік першого запису: ${ageInDays(valid.first, reportDate)} дн.');
+  print('Записів, давніших за 30 днів: ${olderThan(valid, reportDate).length}');
 }

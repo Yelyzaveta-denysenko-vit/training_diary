@@ -243,3 +243,45 @@ String buildReport(
   }
   return buffer.toString();
 }
+
+/// Повертає лічильник, який при кожному виклику збільшує захоплену змінну.
+///
+/// Замикання захоплює локальну змінну `count`: вона живе, доки живе
+/// повернена функція, і недоступна ззовні інакше як через неї.
+int Function() makeCounter() {
+  var count = 0;
+  return () => ++count;
+}
+
+/// Фабрика предикатів: тренування довші за [minMinutes] хвилин.
+///
+/// Повернена функція захоплює параметр [minMinutes].
+bool Function(Workout) longerThan(int minMinutes) =>
+    (w) => w.durationMin > minMinutes;
+
+/// Шаблон дати `РРРР-ММ-ДД` з іменованими групами.
+final datePattern = RegExp(r'^(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})$');
+
+/// Чи відповідає [text] формату дати `РРРР-ММ-ДД` (без перевірки календаря).
+bool hasDateFormat(String text) => datePattern.hasMatch(text);
+
+/// Маскує день у датах усередині [text]: `2026-11-02` → `2026-11-**`.
+///
+/// Корисно, коли звіт показують стороннім і точні дні тренувань не потрібні.
+String maskDays(String text) => text.replaceAllMapped(
+  RegExp(r'(?<year>\d{4})-(?<month>\d{2})-(?<day>\d{2})'),
+  (m) {
+    final match = m as RegExpMatch;
+    return '${match.namedGroup('year')}-${match.namedGroup('month')}-**';
+  },
+);
+
+/// Вік запису [w] у днях відносно дати [now].
+int ageInDays(Workout w, DateTime now) => now.difference(w.date).inDays;
+
+/// Тренування, давніші за [maxAge], відносно [now].
+Iterable<Workout> olderThan(
+  Iterable<Workout> items,
+  DateTime now, {
+  Duration maxAge = const Duration(days: 30),
+}) => items.where((w) => now.difference(w.date) > maxAge);
