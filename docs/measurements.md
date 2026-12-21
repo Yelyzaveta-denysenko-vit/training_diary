@@ -21,3 +21,9 @@
 | лише `==` (hashCode тимчасово прибрано) | false | true | 2 |
 
 Без `hashCode` об'єкти рівні за `==`, але мають різні хеш-коди за замовчуванням, тому `Set` кладе їх у різні кошики і не помічає дубля. Аналізатор при цьому видає `hash_and_equals`: «Missing a corresponding override of 'hashCode'».
+
+## ЛР 3, п. 2–3 — асинхронне сховище і «забутий await» (2026-12-21)
+- Повторний замір: послідовно 1510 мс, одночасно 505 мс.
+- Після `await repo.save(...)` у сховищі 1 запис і `load` його повертає.
+- Виклик `save` без `await`: одразу після нього у сховищі все ще 1 запис, через 600 мс — 2. Тобто код іде далі раніше, ніж дані записані.
+- Якщо написати просто `repo.save(second);`, аналізатор з лінтом `unawaited_futures` видає: «Missing an 'await' for the 'Future' computed by this expression. Try adding an 'await' or wrapping the expression with 'unawaited'» (`unawaited_futures`); у демонстрації виклик свідомо обгорнуто в `unawaited(...)`, щоб показати намір.
