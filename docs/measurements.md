@@ -11,3 +11,13 @@
 - Прямі: `args` 2.7.0, `http` 1.7.0, `path` 1.9.1; dev: `lints` 6.1.0, `test` 1.34.0.
 - Транзитивних пакетів: 45 (більшість тягне `test`).
 - `dart pub outdated`: «Found no outdated packages» — оновлювати нічого.
+
+## ЛР 2, п. 4 — `==` і `hashCode` у `Set` (2026-12-21)
+Два окремо розібрані однакові рядки `Training.fromCsv(...)`:
+
+| Варіант | `identical(a, b)` | `a == b` | розмір `{a, b}` |
+|---|---|---|---|
+| з `==` і `hashCode` | false | true | 1 |
+| лише `==` (hashCode тимчасово прибрано) | false | true | 2 |
+
+Без `hashCode` об'єкти рівні за `==`, але мають різні хеш-коди за замовчуванням, тому `Set` кладе їх у різні кошики і не помічає дубля. Аналізатор при цьому видає `hash_and_equals`: «Missing a corresponding override of 'hashCode'».

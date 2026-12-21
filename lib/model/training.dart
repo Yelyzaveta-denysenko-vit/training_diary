@@ -72,6 +72,15 @@ class Training {
     );
   }
 
+  /// Повертає раніше розібране тренування для того самого рядка [line].
+  ///
+  /// Фабричний конструктор з кешем: повторний розбір однакового рядка не
+  /// створює новий об'єкт, а повертає наявний.
+  factory Training.cached(String line) =>
+      _cache.putIfAbsent(line, () => Training.fromCsv(line));
+
+  static final Map<String, Training> _cache = {};
+
   /// Як [Training.fromCsv], але для пошкодженого рядка повертає `null`.
   ///
   /// Спирається на `parseLine` з ЛР 1, тож обходиться без try/catch.
@@ -114,6 +123,20 @@ class Training {
 
   /// Дата у вигляді `РРРР-ММ-ДД`.
   String get isoDate => date.toIso8601String().substring(0, 10);
+
+  @override
+  bool operator ==(Object other) =>
+      other is Training &&
+      other.date == date &&
+      other.activity == activity &&
+      other.durationMin == durationMin &&
+      other.distanceKm == distanceKm &&
+      other.pulse == pulse &&
+      other.wellbeing == wellbeing;
+
+  @override
+  int get hashCode =>
+      Object.hash(date, activity, durationMin, distanceKm, pulse, wellbeing);
 
   @override
   String toString() =>

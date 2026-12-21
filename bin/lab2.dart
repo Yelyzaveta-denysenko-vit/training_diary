@@ -11,4 +11,17 @@ void main() {
   } on TrainingFormatException catch (e) {
     print(e);
   }
+
+  // Фабричний конструктор з кешем.
+  final line = rawWorkouts.first;
+  print(
+    'Той самий об\'єкт з кешу: ${identical(Training.cached(line), Training.cached(line))}',
+  );
+
+  // Порівняння за значенням: два окремо розібрані однакові рядки.
+  final a = Training.fromCsv(line);
+  final b = Training.fromCsv(line);
+  print(
+    'identical: ${identical(a, b)}, ==: ${a == b}, розмір Set: ${{a, b}.length}',
+  );
 }
