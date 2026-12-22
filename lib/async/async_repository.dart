@@ -39,6 +39,21 @@ class AsyncRepository<T> {
     }
   }
 
+  /// Видає збережені сутності по одній з інтервалом [interval] (ЛР 3, п. 7).
+  ///
+  /// [onStart] викликається на початку тіла генератора — щоб показати, що
+  /// тіло не виконується, доки на потік ніхто не підписався.
+  Stream<T> watchAll({
+    Duration interval = const Duration(milliseconds: 100),
+    void Function()? onStart,
+  }) async* {
+    onStart?.call();
+    for (final item in _items.values.toList()) {
+      await Future<void>.delayed(interval);
+      yield item;
+    }
+  }
+
   /// Кількість збережених сутностей (синхронно, без затримки).
   int get length => _items.length;
 }
