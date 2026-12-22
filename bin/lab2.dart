@@ -1,3 +1,4 @@
+import 'package:training_diary/model/activity.dart';
 import 'package:training_diary/model/training.dart';
 import 'package:training_diary/workout.dart' show rawWorkouts;
 
@@ -24,4 +25,15 @@ void main() {
   print(
     'identical: ${identical(a, b)}, ==: ${a == b}, розмір Set: ${{a, b}.length}',
   );
+
+  // Запечатана ієрархія і switch без default.
+  for (final t in trainings.take(5)) {
+    final kind = Activity.byName(t.activity);
+    if (kind == null) continue;
+    final kcal = (kind.kcalPerMinute() * t.durationMin).round();
+    print(
+      '${t.activity}: ~$kcal ккал, відпочинок ${restHours(kind)} год, '
+      'самопочуття «${Wellbeing.fromScore(t.wellbeing).label}»',
+    );
+  }
 }

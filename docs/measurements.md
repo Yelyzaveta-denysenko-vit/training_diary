@@ -27,3 +27,12 @@
 - Після `await repo.save(...)` у сховищі 1 запис і `load` його повертає.
 - Виклик `save` без `await`: одразу після нього у сховищі все ще 1 запис, через 600 мс — 2. Тобто код іде далі раніше, ніж дані записані.
 - Якщо написати просто `repo.save(second);`, аналізатор з лінтом `unawaited_futures` видає: «Missing an 'await' for the 'Future' computed by this expression. Try adding an 'await' or wrapping the expression with 'unawaited'» (`unawaited_futures`); у демонстрації виклик свідомо обгорнуто в `unawaited(...)`, щоб показати намір.
+
+## ЛР 2, п. 6 — запечатаний клас і switch без default (2026-12-22)
+Спершу підтипів було чотири (біг, велосипед, плавання, йога). Після додавання п'ятого `Walking` без нової гілки у `restHours` аналізатор видав помилку:
+
+```
+error - lib/model/activity.dart:63:30 - The type 'Activity' isn't exhaustively matched by the switch cases since it doesn't match the pattern 'Walking()'. Try adding a wildcard pattern or cases that match 'Walking()'. - non_exhaustive_switch_expression
+```
+
+Після додавання гілки `Walking() => 0` помилка зникла. Без `sealed` компілятор цього б не помітив.
