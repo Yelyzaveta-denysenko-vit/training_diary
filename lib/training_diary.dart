@@ -5,4 +5,6 @@
 library;
 
 export 'model/training.dart' show Training, TrainingFormatException;
+export 'src/cli.dart';
+export 'src/storage.dart';
 export 'src/training_json.dart';
