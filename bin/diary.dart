@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:args/args.dart';
+import 'package:http/http.dart' as http;
 import 'package:training_diary/training_diary.dart';
 
 Future<void> main(List<String> arguments) async {
@@ -16,6 +17,20 @@ Future<void> main(List<String> arguments) async {
   }
   if (args.flag('help') || args.command == null) {
     print(usage(parser));
+    return;
+  }
+  if (args.command?.name == 'weather') {
+    final client = http.Client();
+    try {
+      final w = await fetchWeather(client);
+      print('Зараз у Харкові: $w');
+      print(w.goodForRun ? 'Можна бігти надворі' : 'Краще тренування в залі');
+    } on WeatherException catch (e) {
+      stderr.writeln('Погоду отримати не вдалося: $e');
+      exitCode = 69;
+    } finally {
+      client.close();
+    }
     return;
   }
   final path = args.option('file') ?? defaultFileName;

@@ -2,7 +2,8 @@ import 'package:args/args.dart';
 
 /// Розбирач аргументів командного рядка щоденника (ЛР 4, п. 6).
 ///
-/// Команди: `list` (показати тренування), `add` (додати рядок CSV).
+/// Команди: `list` (показати тренування), `add` (додати рядок CSV),
+/// `weather` (погода для пробіжки).
 /// Опції: `--file`, `--activity`, `--limit`, а також `--help`.
 ArgParser buildParser() {
   final parser = ArgParser()
@@ -22,6 +23,7 @@ ArgParser buildParser() {
       defaultsTo: '10',
     );
   parser.addCommand('add');
+  parser.addCommand('weather');
   return parser;
 }
 
@@ -29,5 +31,6 @@ ArgParser buildParser() {
 String usage(ArgParser parser) =>
     'Використання: diary [--file шлях] <list|add> [опції]\n'
     '  list [--activity вид] [--limit N]  показати тренування\n'
-    '  add "дата;вид;хв;км;пульс;самопочуття"  додати тренування\n\n'
+    '  add "дата;вид;хв;км;пульс;самопочуття"  додати тренування\n'
+    '  weather  чи можна бігти надворі (погода в Харкові)\n\n'
     '${parser.usage}';
