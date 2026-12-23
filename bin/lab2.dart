@@ -1,4 +1,6 @@
 import 'package:training_diary/model/activity.dart';
+import 'package:training_diary/model/analysis.dart';
+import 'package:training_diary/model/diary_core.dart';
 import 'package:training_diary/model/training.dart';
 import 'package:training_diary/workout.dart' show rawWorkouts;
 
@@ -35,5 +37,30 @@ void main() {
       '${t.activity}: ~$kcal ккал, відпочинок ${restHours(kind)} год, '
       'самопочуття «${Wellbeing.fromScore(t.wellbeing).label}»',
     );
+  }
+
+  // Узагальнене сховище, домішка, розширення, запис і зіставлення зі зразком.
+  final repo = Repository<Training>();
+  trainings.forEach(repo.add);
+  final now = DateTime(2026, 11, 30);
+  print(
+    'У сховищі ${repo.length}, за останній тиждень: '
+    '${repo.where((t) => t.isRecent(now)).length}',
+  );
+  final scale = BodyMeasurement(
+    date: DateTime(2026, 11, 29),
+    weightKg: 61.5,
+    restingPulse: 58,
+  );
+  print(
+    'Вимірювання ${scale.id}: ${scale.ageInDays(now)} дн. тому, '
+    'вихідний: ${scale.date.isWeekend}',
+  );
+  final (:count, :minutes, :km) = weekStats(trainings, DateTime(2026, 11, 2));
+  print(
+    'Тиждень з 02.11: $count тренувань, $minutes хв, ${km.toStringAsFixed(1)} км',
+  );
+  for (final t in trainings.take(4)) {
+    print('${t.id}: пульс ${t.pulse} — зона ${pulseZone(t)}');
   }
 }

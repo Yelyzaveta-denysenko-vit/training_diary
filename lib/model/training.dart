@@ -6,6 +6,7 @@ library;
 
 import '../workout.dart'
     show fieldCount, fieldSeparator, parseLine, parseStrictDate;
+import 'diary_core.dart';
 
 /// Помилка розбору рядка у [Training.fromCsv].
 class TrainingFormatException implements Exception {
@@ -24,7 +25,7 @@ class TrainingFormatException implements Exception {
 
 /// Одне тренування: дата, вид активності, тривалість, дистанція, пульс,
 /// самопочуття. Об'єкт незмінний.
-class Training {
+class Training with Dated, Recency implements Identifiable {
   /// Створює тренування з уже перевірених значень.
   const Training({
     required this.date,
@@ -98,7 +99,11 @@ class Training {
   }
 
   /// Дата тренування.
+  @override
   final DateTime date;
+
+  @override
+  String get id => '$isoDate-$activity';
 
   /// Вид активності, наприклад «біг».
   final String activity;
