@@ -6,8 +6,16 @@
 ## Запуск
 ```bash
 dart pub get
-dart run
-dart analyze
+dart run                                  # ЛР 1: звіт за вхідними рядками
+dart run bin/lab2.dart                    # ЛР 2: об'єктна модель
+dart run bin/lab3.dart                    # ЛР 3: асинхронність (також lab3_streams, lab3_errors, lab3_stream_errors)
+dart run bin/diary.dart --help            # ЛР 4: консольний застосунок
+dart run bin/diary.dart -f diary.json add "2026-12-24;біг;30;5.0;150;4"
+dart run bin/diary.dart -f diary.json list --activity біг
+dart run bin/diary.dart weather           # погода для пробіжки (Open-Meteo)
+PORT=8080 dart run bin/server.dart        # HTTP-сервіс: GET /items, GET /items/<id>, POST /items
+dart test
+dart compile exe bin/diary.dart -o build/diary
 ```
 
 ## Структура (ЛР 1)
@@ -30,6 +38,20 @@ dart analyze
 - `!` і `dynamic` у коді не використовуються; результат `jsonDecode` одразу перевіряється (`is List`, `is Map<String, Object?>`) і розбирається з явними приведеннями.
 - `late` — лише в `test/storage_cli_test.dart` для тимчасової теки: вона створюється в `setUp` перед кожним тестом, тому змінну не можна ініціалізувати при оголошенні, а `null`-тип змусив би писати `!` у кожному тесті.
 
+## Структура (ЛР 2–4)
+- `lib/model/` — об'єктна модель ЛР 2 (`Training`, `TrainingPrimary`, `Activity`, `Wellbeing`, `Repository`, домішка `Recency`).
+- `lib/async/` — асинхронний шар ЛР 3 (сховище з `Future`, потоки, ізолят).
+- `lib/src/` — реалізація ЛР 4 (CLI, JSON-файл, погода, HTTP-сервіс); назовні доступна лише через фасад `lib/training_diary.dart`.
+- `bin/` — лише точки входу, логіки там немає: код з `bin/` неможливо імпортувати і протестувати.
+- `docs/` — звіти, заміри, приклади HTTP-запитів і журнал сервера.
+
 ## Залежності з pub.dev
-- `lints`, `test` (dev) — набір правил аналізатора і модульні тести.
-- `args`, `http`, `path` — потрібні з ЛР 4 (розбір аргументів командного рядка, HTTP-запити, побудова шляхів); обґрунтування — у розділі ЛР 4.
+| Пакет | Навіщо | Що розглядалось | Чому цей |
+|---|---|---|---|
+| `args` | команди й опції CLI, довідка | ручний розбір `List<String>` | офіційний пакет Dart, сам генерує довідку і помилки |
+| `http` | GET до Open-Meteo | `dart:io HttpClient` | простіший API і `MockClient` для тестів без мережі |
+| `path` | `p.join` для шляху до файлу | склеювання рядків з `/` | правильний роздільник на будь-якій ОС |
+| `shelf`, `shelf_router` | HTTP-сервіс і маршрути | `dart:io HttpServer` вручну | middleware, маршрути з параметрами, обробник можна викликати в тестах без сервера |
+| `lints`, `test` (dev) | правила аналізатора, модульні тести | — | потрібні лише під час розробки, тому в `dev_dependencies` |
+
+`dart pub outdated` (24.12): прямі залежності актуальні; застарілі лише транзитивні dev-пакети `analyzer` і `_fe_analyzer_shared` (тягне `test`). Їх не оновлювала: це не впливає на застосунок, оновиться разом із `test`.
