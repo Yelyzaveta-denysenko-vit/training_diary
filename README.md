@@ -13,6 +13,7 @@ dart run bin/diary.dart --help            # ЛР 4: консольний зас�
 dart run bin/diary.dart -f diary.json add "2026-12-24;біг;30;5.0;150;4"
 dart run bin/diary.dart -f diary.json list --activity біг
 dart run bin/diary.dart weather           # погода для пробіжки (Open-Meteo)
+dart run bin/diary.dart stats big.csv     # підсумок великого CSV без завантаження в пам'ять
 PORT=8080 dart run bin/server.dart        # HTTP-сервіс: GET /items, GET /items/<id>, POST /items
 dart test
 dart compile exe bin/diary.dart -o build/diary
@@ -36,7 +37,7 @@ dart compile exe bin/diary.dart -o build/diary
 
 ## Оператор `!`, `late`, `dynamic`
 - `!` і `dynamic` у коді не використовуються; результат `jsonDecode` одразу перевіряється (`is List`, `is Map<String, Object?>`) і розбирається з явними приведеннями.
-- `late` — лише в `test/storage_cli_test.dart` для тимчасової теки: вона створюється в `setUp` перед кожним тестом, тому змінну не можна ініціалізувати при оголошенні, а `null`-тип змусив би писати `!` у кожному тесті.
+- `late` — лише в тестах (`storage_cli_test`, `csv_stats_test`, `async_test`, `server_test`): тимчасова тека, сховище, обробник і журнал створюються в `setUp` перед кожним тестом, тому змінну не можна ініціалізувати при оголошенні, а `null`-тип змусив би писати `!` у кожному тесті. У `lib/` і `bin/` `late` немає.
 
 ## Структура (ЛР 2–4)
 - `lib/model/` — об'єктна модель ЛР 2 (`Training`, `TrainingPrimary`, `Activity`, `Wellbeing`, `Repository`, домішка `Recency`).

@@ -33,7 +33,27 @@ Future<void> main(List<String> arguments) async {
     }
     return;
   }
-  final path = args.option('file') ?? defaultFileName;
+  if (args.command?.name == 'stats') {
+    final rest = args.command?.rest ?? const [];
+    if (rest.isEmpty) {
+      stderr.writeln('Не вказано CSV-файл');
+      exitCode = 64;
+      return;
+    }
+    try {
+      final s = await readCsvStats(rest.first);
+      print('Тренувань: ${s.valid}, пропущено рядків: ${s.skipped}');
+      print('Разом: ${s.minutes} хв, ${s.km.toStringAsFixed(1)} км');
+    } on FileSystemException catch (e) {
+      stderr.writeln('Файл не прочитано: ${e.message} (${e.path})');
+      exitCode = 66;
+    }
+    return;
+  }
+  final path = diaryPath(
+    Directory.current.path,
+    fileName: args.option('file') ?? defaultFileName,
+  );
   final command = args.command;
   try {
     final items = await loadTrainings(path);
